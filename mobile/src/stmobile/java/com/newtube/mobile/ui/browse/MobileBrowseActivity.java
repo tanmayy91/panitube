@@ -934,9 +934,7 @@ public class MobileBrowseActivity extends MobileActivity
         mMiniClosing = false;
         MiniPlayerBridge.setClosing(null);
         foldMiniCard();
-        if (MiniPlayerBridge.close()) { // MEETUNE: the other side's session lives on, paused: its sound back
-            MiniPlayerBridge.setVolume(mMiniVolumeBeforeClose);
-        }
+        MiniPlayerBridge.close();
     }
 
     /** The session was handed a new video while the card left: it lives on; the card still goes. */
@@ -952,7 +950,7 @@ public class MobileBrowseActivity extends MobileActivity
     private void syncMiniPlayer() {
         finishMiniClose(); // a card closing when this runs is closed, not brought back
         ExoPlayer player = MiniPlayerBridge.getPlayer();
-        if (player == null || !MiniPlayerBridge.claim(false)) { // MEETUNE: a song stays in MeeTune
+        if (player == null || !MiniPlayerBridge.claim()) {
             hideMiniPlayer();
             return;
         }
@@ -2534,27 +2532,6 @@ public class MobileBrowseActivity extends MobileActivity
                 && mBottomNav.getMenu().findItem(toMenuItemId(mCurrentSectionId)) == null;
         mTopBar.show(subScreen, mYouShowing ? getString(R.string.mobile_nav_you) : getCurrentSectionTitle());
         updateChipRow();
-        syncMeeTuneHint();
-    }
-
-    /**
-     * MEETUNE: "Tap the icon to switch to MeeTune" under the brand pill, on Home's own screen only,
-     * until its X closes it or the user first switches to MeeTune. It rides with the pill.
-     */
-    private void syncMeeTuneHint() {
-        View hint = findViewById(R.id.mobile_meetune_hint);
-        View brand = findViewById(R.id.mobile_brand_glass);
-        boolean show = hint != null && brand != null && com.newtube.mobile.ui.meetune.MeeTune.homeHint(this)
-                && !mYouShowing && mCurrentSectionId == MediaGroup.TYPE_HOME
-                && findViewById(R.id.mobile_title_back).getVisibility() != View.VISIBLE;
-        if (hint == null) return;
-        if (!show) {
-            hint.setVisibility(View.GONE);
-            return;
-        }
-        com.newtube.mobile.ui.meetune.MeeTune.showSwitchHint(this, hint, brand, findViewById(R.id.mobile_blur_target),
-                R.id.mobile_meetune_hint_close, () -> com.newtube.mobile.ui.meetune.MeeTune.open(this),
-                () -> com.newtube.mobile.ui.meetune.MeeTune.closeHomeHint(this));
     }
 
     /** MEETUBE(you page): Subscriptions and Downloads stay in Library while on the bottom bar too. */
@@ -2951,7 +2928,6 @@ public class MobileBrowseActivity extends MobileActivity
         mCurrentSectionId = sectionId;
         showNav();
         updateStrip();
-        syncMeeTuneHint();
         applyVideoLayout();
         paintCachedSnapshot(sectionId, switched);
         syncNavHighlight(sectionId);
@@ -3886,13 +3862,6 @@ public class MobileBrowseActivity extends MobileActivity
     private void openShortcut(@Nullable String target) {
         if (target == null) return;
         switch (target) {
-            case com.newtube.mobile.ui.common.AppShortcuts.MEETUNE:
-                com.newtube.mobile.ui.meetune.MeeTune.openFromShortcut(this);
-                break;
-            case com.newtube.mobile.ui.common.AppShortcuts.MEETUNE_RESUME:
-                com.newtube.mobile.ui.meetune.MeeTune.openFromShortcut(this);
-                com.newtube.mobile.ui.meetune.MeeTune.resume(this);
-                break;
             case com.newtube.mobile.ui.common.AppShortcuts.SEARCH:
                 SearchPresenter.instance(this).startSearch(null);
                 break;
@@ -3954,7 +3923,7 @@ public class MobileBrowseActivity extends MobileActivity
 
         List<DownloadItem> items = new ArrayList<>();
         for (DownloadItem item : DownloadRegistry.instance(this).itemsNewestFirst()) {
-            if (!item.song) items.add(item); // MeeTune's songs are not on this page
+            items.add(item);
         }
         Set<String> shown = new HashSet<>();
         for (Video card : downloadCards()) {
@@ -4227,7 +4196,6 @@ public class MobileBrowseActivity extends MobileActivity
         super.onResume();
         mPreview.schedule();
         mTopBar.syncMark(this);
-        syncMeeTuneHint(); // MEETUNE
         openShortcut(com.newtube.mobile.ui.common.AppShortcuts.take()); // MEETUBE(issue #378)
         mBottomNav.setLabelVisibilityMode(NavTabs.showLabels(this) // MEETUBE(nav labels)
                 ? BottomNavigationView.LABEL_VISIBILITY_LABELED : BottomNavigationView.LABEL_VISIBILITY_UNLABELED);
@@ -4806,7 +4774,6 @@ public class MobileBrowseActivity extends MobileActivity
             }
             mCurrentSectionId = section.getId();
             updateStrip();
-            syncMeeTuneHint();
             applyVideoLayout();
             paintCachedSnapshot(section.getId(), switched);
 

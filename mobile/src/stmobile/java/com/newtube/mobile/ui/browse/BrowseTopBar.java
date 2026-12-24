@@ -27,18 +27,14 @@ final class BrowseTopBar {
         mMark = activity.findViewById(R.id.mobile_brand_mark);
         syncMark(activity);
         mBack.setOnClickListener(v -> onBack.run());
-        // MEETUNE: on a tab the brand pill opens MeeTune; on a sub-screen it goes back.
         activity.findViewById(R.id.mobile_brand_glass).setOnClickListener(v -> {
             if (mBack.getVisibility() == View.VISIBLE) {
                 onBack.run();
-            } else {
-                com.newtube.mobile.ui.common.Motion.nudge(v);
-                com.newtube.mobile.ui.meetune.MeeTune.open(activity);
             }
         });
         // MEETUBE(greeting): held, on a tab or a sub-screen, it greets with three shortcuts.
         GreetingOverlay greeting = new GreetingOverlay((androidx.activity.ComponentActivity) activity,
-                activity.findViewById(R.id.mobile_greet_overlay), activity.findViewById(R.id.mobile_blur_target), false, null);
+                activity.findViewById(R.id.mobile_greet_overlay), activity.findViewById(R.id.mobile_blur_target));
         activity.findViewById(R.id.mobile_brand_glass).setOnLongClickListener(v -> {
             greeting.show();
             return true;

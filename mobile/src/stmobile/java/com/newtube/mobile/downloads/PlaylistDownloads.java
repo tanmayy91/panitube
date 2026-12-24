@@ -55,11 +55,6 @@ public final class PlaylistDownloads {
     }
 
     public static Disposable enqueue(Context context, List<Video> videos, int quality, Callback callback) {
-        return enqueue(context, videos, quality, false, callback);
-    }
-
-    /** {@code song}: MeeTune's, sound only at {@code quality} (AUDIO or AUDIO_LOW), listed in its Library > Downloads. */
-    public static Disposable enqueue(Context context, List<Video> videos, int quality, boolean song, Callback callback) {
         Context app = context.getApplicationContext();
         return Observable.<int[]>create(emitter -> {
             DownloadRegistry registry = DownloadRegistry.instance(app);
@@ -80,10 +75,7 @@ public final class PlaylistDownloads {
                         continue;
                     }
                     List<DownloadOption> options = DownloadOptions.build(info.getAdaptiveFormats(), info.getUrlFormats());
-                    DownloadOption option = quality == DownloadPicker.AUDIO_LOW ? DownloadOptions.lowAudio(info.getAdaptiveFormats()) : null;
-                    if (option == null) {
-                        option = AutoDownload.pick(options, quality == DownloadPicker.AUDIO_LOW ? AutoDownload.AUDIO : quality);
-                    }
+                    DownloadOption option = AutoDownload.pick(options, quality);
                     if (option == null) {
                         unavailable++;
                         continue;
@@ -102,7 +94,6 @@ public final class PlaylistDownloads {
                         if (!alreadyHere(registry, video.videoId)) {
                             DownloadItem item = DownloadItem.create(video.videoId,
                                     title != null ? title : video.videoId, author, thumb, option);
-                            item.song = song;
                             MobileDownloadService.enqueue(app, item);
                             DownloadDescription.save(app, video.videoId, info.getDescription());
                             queued++;

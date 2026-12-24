@@ -97,7 +97,6 @@ final class WatchButtonsEditor extends RecyclerView.Adapter<RecyclerView.ViewHol
             case "mobile_watch_save": return mContext.getString(R.string.mobile_watch_save);
             case "mobile_watch_share": return mContext.getString(R.string.mobile_watch_share);
             case "mobile_watch_ask": return mContext.getString(R.string.mobile_ask);
-            case "mobile_watch_music": return mContext.getString(R.string.mobile_lyrics);
             case "mobile_shorts_like": return mContext.getString(R.string.mobile_watch_like);
             case "mobile_shorts_dislike": return mContext.getString(R.string.mobile_watch_dislike);
             case "mobile_shorts_comments": return mContext.getString(R.string.mobile_comments_title);

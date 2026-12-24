@@ -436,16 +436,6 @@
     <string name="mobile_sleep_toast_end">Видео будет приостановлено в конце</string>
     <string name="mobile_sleep_toast_off">Таймер сна выключен</string>
     <string name="mobile_shorts_autoscroll">Автопрокрутка</string>
-    <string name="mobile_lyrics">Текст песни</string>
-    <string name="mobile_lyrics_none">Текст этой песни недоступен</string>
-    <string name="mobile_lyrics_source">Источник: %1$s</string>
-    <string name="mobile_lyrics_provider_description">Источник текста песни: %1$s</string>
-    <string name="mobile_lyrics_provider_choose">Выбрать источник текста песни</string>
-    <string name="mobile_lyrics_provider_current">Текущий источник</string>
-    <string name="mobile_lyrics_provider_found">Текст песни найден · Нажмите, чтобы использовать</string>
-    <string name="mobile_lyrics_provider_fetching">Загрузка текста песни&#8230;</string>
-    <string name="mobile_lyrics_provider_not_fetched">Нажмите, чтобы загрузить текст</string>
-    <string name="mobile_lyrics_provider_not_found">Текст песни не найден</string>
     <string name="mobile_description_likes">Отметки «Нравится»</string>
     <string name="mobile_description_views">Просмотры</string>
     <string name="mobile_comments_translate_to">Перевести на %1$s</string>

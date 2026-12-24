@@ -314,19 +314,6 @@
 
                 </LinearLayout>
 
-                <LinearLayout
-                    android:id="@+id/mobile_watch_music"
-                    style="@style/MobileWatchIconPill"
-                    android:visibility="gone">
-
-                    <ImageView
-                        android:layout_width="19dp"
-                        android:layout_height="19dp"
-                        android:contentDescription="@string/mobile_lyrics"
-                        android:src="@drawable/ic_watch_lyrics" />
-
-                </LinearLayout>
-
                 <!-- The label shows only while a download runs (its percent; updateDownloadPill). -->
                 <LinearLayout
                     android:id="@+id/mobile_watch_download"

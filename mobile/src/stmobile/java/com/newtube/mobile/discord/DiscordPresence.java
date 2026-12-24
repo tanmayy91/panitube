@@ -8,7 +8,6 @@ import android.util.Log;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.newtube.mobile.player.Media3PlayerController;
-import com.newtube.mobile.ui.meetune.MeeTune;
 
 import org.json.JSONObject;
 
@@ -16,19 +15,17 @@ import java.lang.ref.WeakReference;
 import java.util.Locale;
 
 /**
- * MEETUBE(discord): the player's state as a Discord activity. A MeeTune song is "Listening to
- * MeeTune", anything else "Watching MeeTube". Discord runs the progress bar on its own clock from
+ * MEETUBE(discord): the player's state as a Discord activity. Discord runs the progress bar on its own clock from
  * two instants, so only play, pause, seek, speed and a new video send anything; a pause takes the
  * card down, or Discord would keep counting. Updates wait 1 s, so scrubbing or a quick pause and
  * play sends one. Main thread only.
  */
 public final class DiscordPresence {
     /**
-     * MeeTube's and MeeTune's Discord application ids (discord.com/developers/applications). Empty
-     * means no artwork and no button on the card; the rest works without them.
+     * MeeTube's Discord application id (discord.com/developers/applications). Empty means no
+     * artwork and no button on the card; the rest works without it.
      */
     static final String MEETUBE_APP_ID = "1575206723822682123";
-    static final String MEETUNE_APP_ID = "1575206880567890100";
     private static final long DEBOUNCE_MS = 1000;
     private static final long IDLE_CLOSE_MS = 5 * 60_000;
     private static final String TAG = "DiscordPresence";
@@ -76,24 +73,22 @@ public final class DiscordPresence {
     private static String activity(Media3PlayerController player) {
         Video video = player.getVideo();
         if (video == null || video.videoId == null || !player.isPlaying()) return null;
-        boolean music = MeeTune.isMusic(video);
-        if (!(music ? DiscordAddon.music(sContext) : DiscordAddon.videos(sContext))) return null;
+        if (!DiscordAddon.videos(sContext)) return null;
         float speed = player.getSpeed() > 0 ? player.getSpeed() : 1f;
         long now = System.currentTimeMillis();
         try {
             String title = video.title != null ? video.title : "";
             if (speed != 1f) title += String.format(Locale.ROOT, " [%.2fx]", speed);
             JSONObject a = new JSONObject()
-                    .put("type", music ? "listening" : "watching")
-                    .put("appId", music ? MEETUNE_APP_ID : MEETUBE_APP_ID)
-                    .put("name", music ? "MeeTune" : "MeeTube")
+                    .put("type", "watching")
+                    .put("appId", MEETUBE_APP_ID)
+                    .put("name", "MeeTube")
                     .put("details", title)
                     .put("state", video.getAuthor() != null ? video.getAuthor() : "")
                     .put("image", video.cardImageUrl != null && video.cardImageUrl.startsWith("https://")
                             ? video.cardImageUrl : "https://i.ytimg.com/vi/" + video.videoId + "/hqdefault.jpg")
-                    .put("url", (music ? "https://music.youtube.com/watch?v=" : "https://www.youtube.com/watch?v=") + video.videoId)
-                    .put("button", sContext.getString(music ? com.liskovsoft.smartyoutubetv2.tv.R.string.discord_button_listen
-                            : com.liskovsoft.smartyoutubetv2.tv.R.string.discord_button_watch));
+                    .put("url", "https://www.youtube.com/watch?v=" + video.videoId)
+                    .put("button", sContext.getString(com.liskovsoft.smartyoutubetv2.tv.R.string.discord_button_watch));
             if (video.isLive) { // time watched, counted from when this stream started playing here
                 if (!video.videoId.equals(sLiveId)) {
                     sLiveId = video.videoId;

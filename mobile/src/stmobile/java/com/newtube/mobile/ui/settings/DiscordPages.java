@@ -23,9 +23,8 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * MEETUBE(discord): Settings > Discord status. The add-on's download, the Discord sign in, and which
- * side shows: MeeTube videos as "Watching", MeeTune songs as "Listening to". MeeTune's Add-ons card
- * opens this same page.
+ * MEETUBE(discord): Settings > Discord status. The add-on's download and Discord sign in control
+ * the player's video activity. The app's Add-ons card opens this same page.
  */
 final class DiscordPages {
     private static final String DISCORD = "https://discord.com";
@@ -44,9 +43,6 @@ final class DiscordPages {
                 DiscordPages::onAccount).enabledWhen(() -> DiscordAddon.installed(context)));
         rows.add(SettingsRow.toggle(context.getString(R.string.discord_show_videos), context.getString(R.string.discord_show_videos_summary),
                 () -> DiscordAddon.videos(context), on -> DiscordAddon.setVideos(context, on))
-                .enabledWhen(() -> DiscordAddon.signedIn(context)));
-        rows.add(SettingsRow.toggle(context.getString(R.string.discord_show_music), context.getString(R.string.discord_show_music_summary),
-                () -> DiscordAddon.music(context), on -> DiscordAddon.setMusic(context, on))
                 .enabledWhen(() -> DiscordAddon.signedIn(context)));
         rows.add(SettingsRow.note(context.getString(R.string.discord_note)));
         return new SettingsPages.Page(context.getString(R.string.discord_status), rows);

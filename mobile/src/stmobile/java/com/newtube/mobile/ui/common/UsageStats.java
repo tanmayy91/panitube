@@ -10,9 +10,6 @@ import android.os.SystemClock;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.newtube.mobile.ui.meetune.MeeTune;
-import com.newtube.mobile.ui.meetune.MeeTuneActivity;
-import com.newtube.mobile.ui.playback.MobilePlaybackActivity;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -24,7 +21,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * MEETUBE(stats): daily on-screen time, playback time and opens for MeeTube and MeeTune.
+ * MEETUBE(stats): daily on-screen time, playback time and video opens.
  * Kept on this phone only (prefs "meetube_usage", the last 60 days); each greeting shows its side.
  */
 public final class UsageStats {
@@ -32,9 +29,6 @@ public final class UsageStats {
     private static final String APP = "a";
     private static final String WATCH = "w";
     private static final String VIDEOS = "v";
-    private static final String MEETUNE = "m";
-    private static final String LISTEN = "l";
-    private static final String SONGS = "s";
     private static final int KEEP_DAYS = 60;
 
     private static SharedPreferences sPrefs;
@@ -95,29 +89,26 @@ public final class UsageStats {
         });
     }
 
-    /** MEETUNE(stats): the same player activity can switch sides without a lifecycle callback. */
     public static void updateScreen() {
         if (sStarted.isEmpty()) {
             sScreen.setKind(null);
             return;
         }
         Activity activity = sStarted.get(sStarted.size() - 1);
-        boolean music = activity instanceof MeeTuneActivity || (activity instanceof MobilePlaybackActivity
-                && MeeTune.isMusic(((MobilePlaybackActivity) activity).getVideo()));
-        sScreen.setKind(music ? MEETUNE : APP);
+        sScreen.setKind(APP);
     }
 
     /** The player started or stopped playing (background and PiP included). */
-    public static void playing(boolean playing, boolean song) {
-        sPlayback.setKind(playing ? (song ? LISTEN : WATCH) : null);
+    public static void playing(boolean playing) {
+        sPlayback.setKind(playing ? WATCH : null);
     }
 
-    public static void videoOpened(boolean song) {
-        updateScreen(); // The player may have learned this is a MeeTune song since setVideo.
+    public static void videoOpened() {
+        updateScreen();
         checkpoint();
         // A source change can leave isPlaying true. The checkpoint booked the previous item.
-        if (sPlayback.kind != null) sPlayback.kind = song ? LISTEN : WATCH;
-        add(song ? SONGS : VIDEOS, 1);
+        if (sPlayback.kind != null) sPlayback.kind = WATCH;
+        add(VIDEOS, 1);
     }
 
     /**
@@ -142,24 +133,12 @@ public final class UsageStats {
         return sScreen.ms(APP, daysAgo);
     }
 
-    public static long meeTuneMs(int daysAgo) {
-        return sScreen.ms(MEETUNE, daysAgo);
-    }
-
     public static long watchMs(int daysAgo) {
         return sPlayback.ms(WATCH, daysAgo);
     }
 
-    public static long listenMs(int daysAgo) {
-        return sPlayback.ms(LISTEN, daysAgo);
-    }
-
     public static long videos(int daysAgo) {
         return get(VIDEOS, daysAgo);
-    }
-
-    public static long songs(int daysAgo) {
-        return get(SONGS, daysAgo);
     }
 
     private static long get(String kind, int daysAgo) {

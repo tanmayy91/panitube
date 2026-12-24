@@ -159,14 +159,9 @@ final class StoragePage {
         int[] labels = {R.string.mobile_settings_storage_app_size, R.string.mobile_settings_storage_cache,
                 R.string.header_downloads, R.string.mobile_settings_storage_data};
         TextView[] values = new TextView[labels.length];
-        TextView songs = null;
         for (int i = 0; i < labels.length; i++) {
             values[i] = line(root, context.getString(labels[i]), i == 0 ? 12 : 8)[1];
-            if (i == 1) { // MEETUNE: the songs MeeTune cached, part of the cache above
-                songs = line(root, context.getString(R.string.meetune_storage_songs), 8)[1];
-            }
         }
-        TextView songLine = songs;
 
         TextView clear = new TextView(context);
         clear.setText(R.string.mobile_settings_storage_clear);
@@ -193,7 +188,7 @@ final class StoragePage {
         note.setPadding(0, dp(context, 8), 0, 0);
         root.addView(note);
 
-        Runnable refresh = () -> fill(context, root, totalLine, values, songLine, clear, note);
+        Runnable refresh = () -> fill(context, root, totalLine, values, clear, note);
         clear.setOnClickListener(v -> {
             clear.setEnabled(false);
             Context app = context.getApplicationContext();
@@ -212,12 +207,11 @@ final class StoragePage {
         return root;
     }
 
-    private static void fill(Context context, View root, TextView totalLine, TextView[] values, TextView songLine,
+    private static void fill(Context context, View root, TextView totalLine, TextView[] values,
                              TextView clear, TextView note) {
         Context app = context.getApplicationContext();
         new Thread(() -> {
             long[] sizes = measure(app);
-            long[] songs = Media3PlayerCache.songs(app);
             boolean empty = clearable(app) < EMPTY_BYTES;
             root.post(() -> {
                 // MEETUBE(storage): nothing left to clear - say so with a joke, and the button rests
@@ -239,9 +233,6 @@ final class StoragePage {
                         values[i].setText(size(context, (long) (sizes[i] * f)));
                     }
                     totalLine.setText(context.getString(R.string.mobile_settings_storage_total, size(context, (long) (sum * f))));
-                    int n = Math.round(songs[1] * f);
-                    songLine.setText(context.getResources().getQuantityString(R.plurals.meetune_storage_songs_value,
-                            n, size(context, (long) (songs[0] * f)), n));
                 });
                 count.start();
             });

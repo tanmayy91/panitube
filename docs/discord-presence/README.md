@@ -1,8 +1,7 @@
 # Discord status (add-on)
 
-MeeTube can show what you are watching, and MeeTune what you are listening to, as your Discord
-status: "Watching MeeTube" or "Listening to MeeTune", with the title, the channel or artist, the
-thumbnail, a live progress bar and a button that opens the video. It is an optional add-on: the
+MeeTube can show what you are watching as your Discord status: "Watching MeeTube", with the title,
+channel, thumbnail, a live progress bar and a button that opens the video. It is an optional add-on: the
 code that talks to Discord is downloaded only when someone turns it on, and the APK carries none
 of it.
 
@@ -13,10 +12,10 @@ of it.
 | Sign in | A full-screen WebView opens `discord.com/login`; Discord's own page handles password, 2FA and passkeys. Once the URL leaves the sign-in pages, the add-on's script adds a fresh iframe, reads `localStorage.token` from it (Discord removes `localStorage` from the top window after boot) and hands it out through `alert()`, caught in `onJsAlert` and accepted only from discord.com and only if it looks like a token. 12 tries, 500 ms apart. The WebView user agent loses `; wv` and `Version/x`, or Discord serves a page that never draws the form. |
 | Token storage | Encrypted with an AES-256-GCM key in the Android Keystore, kept in `shared_prefs/discord.xml`. |
 | Talking to Discord | The user gateway, `wss://gateway.discord.gg/?v=9&encoding=json`, logged in with the user's token and identifying as the Discord Android app (`os=Android`, `browser=Discord Android`, `X-Super-Properties` of client 314.13, user agent `Discord-Android/314013;RNA`). Heartbeats with an ACK watchdog (an unanswered heartbeat drops the socket), RESUME on the `resume_gateway_url`, reconnect backoff 1 s to 60 s, and the wanted presence replayed on every READY/RESUMED. With nothing to show, a dropped socket is not redialled, and an idle session closes after 5 minutes. |
-| Publishing | Opcode 3 PRESENCE_UPDATE with one activity: `name`, `type` (2 Listening, 3 Watching), `details` (title), `state` (channel or artist), `timestamps.start/end`, `assets.large_image`, `buttons` + `metadata.button_urls`, `application_id`, `status_display_type`. Clearing is an activity-less presence. |
+| Publishing | Opcode 3 PRESENCE_UPDATE with one activity: `name`, `type` (3 Watching), `details` (title), `state` (channel), `timestamps.start/end`, `assets.large_image`, `buttons` + `metadata.button_urls`, `application_id`, `status_display_type`. Clearing is an activity-less presence. |
 | Artwork | `POST /api/v9/applications/{app id}/external-assets {"urls":[...]}` returns a Discord media proxy path, sent as `mp:<path>`. |
-| Application ids | MeeTube `1575206723822682123`, MeeTune `1575206880567890100` (`DiscordPresence.MEETUBE_APP_ID` / `MEETUNE_APP_ID`); artwork and the button need them. |
-| Playback | One hook in `Media3PlayerController`, shared by MeeTube and MeeTune: play and a new video publish; pause clears (Discord's bar runs on its own clock, so a paused card would keep counting); a seek publishes new timestamps; speed is divided out of both timestamps and shown as `[1.25x]`; release clears. `MeeTune.isMusic(video)` picks Listening or Watching. Live videos get a start time only, so Discord shows time elapsed. Updates wait 1 s, so scrubbing or a quick pause and play sends one. |
+| Application id | MeeTube `1575206723822682123` (`DiscordPresence.MEETUBE_APP_ID`); artwork and the button need it. |
+| Playback | One hook in `Media3PlayerController`: play and a new video publish; pause clears (Discord's bar runs on its own clock, so a paused card would keep counting); a seek publishes new timestamps; speed is divided out of both timestamps and shown as `[1.25x]`; release clears. Live videos get a start time only, so Discord shows time elapsed. Updates wait 1 s, so scrubbing or a quick pause and play sends one. |
 | Dependencies | None of its own: OkHttp (WebSockets) and org.json come from the app, so the add-on is about 19 KB of Java. |
 
 The timestamps are absolute instants: start = now minus position/speed, end = start plus
@@ -26,7 +25,7 @@ only on play, pause, seek, speed change and track change, never on a timer.
 **The add-on is a downloaded dex.** The client lives in `discord-addon/`, is built to one dex, and
 is published as the release asset `discord-status-addon-v1/discord-presence-1.dex`. The app pins
 its size and SHA-256, checks both on download and again before every load, and loads it with
-`DexClassLoader`, the way Karaoke loads its runtime (`KaraokePack`). The APK keeps only what has
+`DexClassLoader`. The APK keeps only what has
 to exist before the add-on does: the settings page, the download, the login WebView and the
 player hook.
 
@@ -40,7 +39,7 @@ and storage are wiped right after the token is read.
 | `discord-addon/src/main/java/io/yash/meetube/discord/Presence.java` | The add-on: gateway client, presence publishing, external-assets, token script, logout. Built with `./gradlew :discord-addon:addonDex`. |
 | `mobile/.../discord/DiscordAddon.java` | Download, verify, load; encrypted token; switches. |
 | `mobile/.../discord/DiscordPresence.java` | Player state to a presence: Watching or Listening, timestamps, speed, debounce. |
-| `mobile/.../ui/settings/DiscordPages.java` | Settings > Discord status, and the Discord login. MeeTune's Add-ons card opens the same page. |
+| `mobile/.../ui/settings/DiscordPages.java` | Settings > Discord status and the Discord login. |
 | `Media3PlayerController` | One-line `MEETUBE(discord)` hooks: play/pause, seek, speed, new video, release. |
 
 ### Add-on contract (called by reflection)
@@ -50,7 +49,7 @@ Class `io.yash.meetube.discord.Presence`:
 - `Presence(String token, String device)`; `publish(String activityJson)`; `clear()`; `close()`
 - `static String tokenScript()`; `static String userName(String token)`; `static void logout(String token)`
 
-`activityJson`: `{type: "watching"|"listening", appId, name, details, state, image, url, button, start, end}`.
+`activityJson`: `{type: "watching", appId, name, details, state, image, url, button, start, end}`.
 A new add-on build keeps this contract, or the app changes together with it.
 
 ### Publishing a new add-on build

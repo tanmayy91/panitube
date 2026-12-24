@@ -17,7 +17,6 @@ import com.newtube.mobile.ui.common.Glass;
 import com.newtube.mobile.ui.common.MobileSnackbar;
 import com.newtube.mobile.ui.common.Motion;
 import com.newtube.mobile.ui.common.UsageStats;
-import com.newtube.mobile.ui.playback.SleepTimer;
 import com.newtube.mobile.ui.settings.MobileSettingsActivity;
 import com.newtube.mobile.ui.settings.SettingsPages;
 
@@ -25,11 +24,10 @@ import java.util.Calendar;
 
 /**
  * MEETUBE(greeting): a held brand pill frosts the whole screen (a full-screen glass over the page)
- * with a greeting for the time of day. MeeTube and MeeTune each show their own stats, timer and
- * shortcuts. A tap anywhere else, or Back, closes it.
+ * with a greeting for the time of day, watch stats, a focus timer and shortcuts. A tap anywhere
+ * else, or Back, closes it.
  */
 public final class GreetingOverlay {
-    private static final int[] SLEEP_MINUTES = {15, 30, 45, 60, 90};
     private static final int[] PERIODS = {
             R.string.mobile_greet_morning,
             R.string.mobile_greet_afternoon,
@@ -40,7 +38,6 @@ public final class GreetingOverlay {
     private static int sLastQuote = -1;
 
     private final ComponentActivity mActivity;
-    private final boolean mMeeTune;
     private final View mOverlay;
     private final View mBlurTarget;
     private final ViewGroup mContent;
@@ -56,10 +53,8 @@ public final class GreetingOverlay {
         }
     };
 
-    public GreetingOverlay(ComponentActivity activity, View overlay, View blurTarget,
-                           boolean meeTune, Runnable meeTuneSettings) {
+    public GreetingOverlay(ComponentActivity activity, View overlay, View blurTarget) {
         mActivity = activity;
-        mMeeTune = meeTune;
         mOverlay = overlay;
         mBlurTarget = blurTarget;
         mContent = overlay.findViewById(R.id.mobile_greet_content);
@@ -71,20 +66,12 @@ public final class GreetingOverlay {
         mStats = LayoutInflater.from(activity).inflate(R.layout.item_mobile_greet_stats, mContent, false);
         mContent.addView(mStats);
         frost(mStats);
-        ((TextView) mStats.findViewById(R.id.stats_hero_label)).setText(
-                meeTune ? R.string.meetune_stats_hero_label : R.string.mobile_stats_hero_label);
+        ((TextView) mStats.findViewById(R.id.stats_hero_label)).setText(R.string.mobile_stats_hero_label);
         mTimer = LayoutInflater.from(activity).inflate(R.layout.item_mobile_greet_focus, mContent, false);
         mContent.addView(mTimer);
         frost(mTimer);
         mTimer.findViewById(R.id.focus_label).setOnClickListener(this::pickMinutes);
         mTimer.findViewById(R.id.focus_toggle).setOnClickListener(this::toggleTimer);
-        if (meeTune) {
-            // MEETUNE(greeting): give the longer Sleep timer label room beside the button.
-            mTimer.setMinimumWidth(mTimer.getLayoutParams().width);
-            mTimer.getLayoutParams().width = ViewGroup.LayoutParams.WRAP_CONTENT;
-            addOption(mContent, R.drawable.ic_mobile_settings, R.string.meetune_settings, meeTuneSettings);
-            return;
-        }
         mTimer.findViewById(R.id.focus_label).setOnLongClickListener(v -> {
             if (FocusTimer.remainingMs() >= 0) {
                 return false;
@@ -196,11 +183,11 @@ public final class GreetingOverlay {
     }
 
     private int pickedMinutes() {
-        return mMeeTune ? SleepTimer.lastMinutes() : FocusTimer.minutes();
+        return FocusTimer.minutes();
     }
 
     private boolean timerRunning() {
-        return mMeeTune ? SleepTimer.remainingMs() >= 0 || SleepTimer.isEndOfVideo() : FocusTimer.remainingMs() >= 0;
+        return FocusTimer.remainingMs() >= 0;
     }
 
     private void pickMinutes(View label) {
@@ -208,44 +195,21 @@ public final class GreetingOverlay {
             return;
         }
         com.newtube.mobile.ui.common.Haptics.tick(label);
-        if (mMeeTune) {
-            int picked = pickedMinutes();
-            int next = SLEEP_MINUTES[0];
-            for (int minutes : SLEEP_MINUTES) {
-                if (minutes > picked) {
-                    next = minutes;
-                    break;
-                }
-            }
-            SleepTimer.setLastMinutes(next);
-        } else {
-            FocusTimer.nextMinutes();
-        }
+        FocusTimer.nextMinutes();
         bindTimer();
     }
 
     private void toggleTimer(View toggle) {
         Motion.nudge(toggle);
         if (timerRunning()) {
-            if (mMeeTune) {
-                SleepTimer.set(SleepTimer.OFF);
-                MobileSnackbar.show(mActivity, R.string.mobile_sleep_toast_off);
-            } else {
-                FocusTimer.stop();
-            }
+            FocusTimer.stop();
             bindTimer();
             return;
         }
         int minutes = pickedMinutes();
         String message;
-        if (mMeeTune) {
-            SleepTimer.set(minutes);
-            String duration = mActivity.getResources().getQuantityString(R.plurals.mobile_settings_minutes, minutes, minutes);
-            message = mActivity.getString(R.string.mobile_sleep_toast_minutes, duration);
-        } else {
-            FocusTimer.start();
-            message = mActivity.getString(R.string.mobile_focus_started, minutes);
-        }
+        FocusTimer.start();
+        message = mActivity.getString(R.string.mobile_focus_started, minutes);
         hide();
         MobileSnackbar.show(mActivity, message);
     }
@@ -253,35 +217,31 @@ public final class GreetingOverlay {
     /** MEETUBE(focus): the picked minutes, or the countdown (ticking each second while shown). */
     private void bindTimer() {
         mTimer.removeCallbacks(mTimerTick);
-        long left = mMeeTune ? SleepTimer.remainingMs() : FocusTimer.remainingMs();
-        boolean endOfSong = mMeeTune && SleepTimer.isEndOfVideo();
-        boolean running = left >= 0 || endOfSong;
+        long left = FocusTimer.remainingMs();
+        boolean running = left >= 0;
         TextView label = mTimer.findViewById(R.id.focus_label);
         android.widget.ImageButton toggle = mTimer.findViewById(R.id.focus_toggle);
         if (running) {
-            String remaining = endOfSong ? mActivity.getString(R.string.meetune_sleep_end_of_song)
-                    : String.format(java.util.Locale.getDefault(), "%d:%02d", left / 60_000, left / 1000 % 60);
-            label.setText(mActivity.getString(
-                    mMeeTune ? R.string.meetune_sleep_running : R.string.mobile_focus_running, remaining));
+            String remaining = String.format(java.util.Locale.getDefault(), "%d:%02d", left / 60_000, left / 1000 % 60);
+            label.setText(mActivity.getString(R.string.mobile_focus_running, remaining));
             mTimer.postDelayed(mTimerTick, left > 0 ? left % 1000 + 1 : 500);
         } else {
-            label.setText(mActivity.getString(
-                    mMeeTune ? R.string.meetune_sleep_idle : R.string.mobile_focus_idle, pickedMinutes()));
+            label.setText(mActivity.getString(R.string.mobile_focus_idle, pickedMinutes()));
         }
         toggle.setImageResource(running ? R.drawable.ic_mobile_focus_stop : R.drawable.ic_player_play);
         toggle.setContentDescription(mActivity.getString(running ? R.string.mobile_focus_stop : R.string.mobile_focus_start));
     }
 
     private long screenMs(int daysAgo) {
-        return mMeeTune ? UsageStats.meeTuneMs(daysAgo) : UsageStats.appMs(daysAgo);
+        return UsageStats.appMs(daysAgo);
     }
 
     private long playbackMs(int daysAgo) {
-        return mMeeTune ? UsageStats.listenMs(daysAgo) : UsageStats.watchMs(daysAgo);
+        return UsageStats.watchMs(daysAgo);
     }
 
     private long itemCount(int daysAgo) {
-        return mMeeTune ? UsageStats.songs(daysAgo) : UsageStats.videos(daysAgo);
+        return UsageStats.videos(daysAgo);
     }
 
     /**
@@ -303,10 +263,8 @@ public final class GreetingOverlay {
         ((TextView) mStats.findViewById(R.id.stats_hero)).setText(UsageStats.duration(days[0]));
         ViewGroup numbers = mStats.findViewById(R.id.stats_numbers);
         numbers.removeAllViews();
-        number(numbers, UsageStats.duration(playbackMs(0)),
-                mMeeTune ? R.string.meetune_stats_listened : R.string.mobile_stats_watched);
-        number(numbers, String.valueOf(itemCount(0)),
-                mMeeTune ? R.string.meetune_filter_songs : R.string.mobile_stats_videos);
+        number(numbers, UsageStats.duration(playbackMs(0)), R.string.mobile_stats_watched);
+        number(numbers, String.valueOf(itemCount(0)), R.string.mobile_stats_videos);
         number(numbers, UsageStats.duration(week / 7), R.string.mobile_stats_avg);
         ((TextView) mStats.findViewById(R.id.stats_week_title)).setText(
                 context.getString(R.string.mobile_stats_week_title, UsageStats.duration(week)));
@@ -369,7 +327,7 @@ public final class GreetingOverlay {
         day.add(java.util.Calendar.DAY_OF_YEAR, -daysAgo);
         String name = daysAgo == 0 ? context.getString(R.string.mobile_stats_today)
                 : new java.text.SimpleDateFormat("EEE d MMM", java.util.Locale.getDefault()).format(day.getTime());
-        footer.setText(context.getString(mMeeTune ? R.string.meetune_stats_day : R.string.mobile_stats_day, name,
+        footer.setText(context.getString(R.string.mobile_stats_day, name,
                 UsageStats.duration(screenMs(daysAgo)), UsageStats.duration(playbackMs(daysAgo)),
                 String.valueOf(itemCount(daysAgo))));
     }

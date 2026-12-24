@@ -75,17 +75,6 @@
     <string name="mobile_watch_like">Thích</string>
     <string name="mobile_watch_dislike">Không thích</string>
     <string name="mobile_watch_share">Chia sẻ</string>
-    <string name="mobile_lyrics">Lời bài hát</string>
-    <string name="mobile_lyrics_none">Không có lời bài hát cho bài này</string>
-    <string name="mobile_lyrics_source">Nguồn: %1$s</string>
-    <!-- MEETUBE(lyrics): the lyrics provider chooser (LyricsSheet) -->
-    <string name="mobile_lyrics_provider_description">Nguồn lời bài hát: %1$s</string>
-    <string name="mobile_lyrics_provider_choose">Chọn nguồn lời bài hát</string>
-    <string name="mobile_lyrics_provider_current">Nguồn hiện tại</string>
-    <string name="mobile_lyrics_provider_found">Đã tìm thấy lời · Chạm để dùng</string>
-    <string name="mobile_lyrics_provider_fetching">Đang tìm lời bài hát…</string>
-    <string name="mobile_lyrics_provider_not_fetched">Chạm để tải</string>
-    <string name="mobile_lyrics_provider_not_found">Không tìm thấy lời bài hát</string>
     <!-- Watch-page action pill: opens the add/remove-from-playlist sheet. "Saved" while the video
          is in at least one playlist. -->
     <string name="mobile_watch_save">Lưu</string>
@@ -447,9 +436,6 @@
     <string name="mobile_cast_direct_load_failed">Không thể chuẩn bị video này để truyền trực tiếp</string>
     <string name="mobile_cast_direct_no_wifi">Truyền trực tiếp yêu cầu điện thoại và TV dùng chung một mạng Wi-Fi</string>
     <string name="mobile_cast_link_code">Liên kết bằng mã TV</string>
-    <string name="mobile_cast_car">Ô tô</string>
-    <string name="mobile_cast_car_subtitle">PaniTune tiếp tục phát trên ô tô</string>
-    <string name="mobile_cast_car_playing">Đang phát trên ô tô</string>
     <string name="mobile_cast_link_code_subtitle">Hoạt động với YouTube và PaniTube TV / SmartTube TV</string>
     <string name="mobile_cast_code_hint">Mã gồm 12 chữ số</string>
     <string name="mobile_cast_code_title">Liên kết TV</string>

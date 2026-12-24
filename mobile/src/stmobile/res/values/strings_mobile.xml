@@ -81,17 +81,6 @@
     <string name="mobile_watch_like">Like</string>
     <string name="mobile_watch_dislike">Dislike</string>
     <string name="mobile_watch_share">Share</string>
-    <string name="mobile_lyrics">Lyrics</string>
-    <string name="mobile_lyrics_none">Lyrics aren\'t available for this song</string>
-    <string name="mobile_lyrics_source">Source: %1$s</string>
-    <!-- MEETUBE(lyrics): the lyrics provider chooser (LyricsSheet) -->
-    <string name="mobile_lyrics_provider_description">Lyrics provider: %1$s</string>
-    <string name="mobile_lyrics_provider_choose">Choose lyrics provider</string>
-    <string name="mobile_lyrics_provider_current">Current provider</string>
-    <string name="mobile_lyrics_provider_found">Lyrics found · Tap to use</string>
-    <string name="mobile_lyrics_provider_fetching">Fetching lyrics&#8230;</string>
-    <string name="mobile_lyrics_provider_not_fetched">Tap to fetch</string>
-    <string name="mobile_lyrics_provider_not_found">Lyrics not found</string>
     <!-- Watch-page action pill: opens the add/remove-from-playlist sheet. "Saved" while the video
          is in at least one playlist. -->
     <string name="mobile_watch_save">Save</string>
@@ -497,9 +486,6 @@
     <string name="mobile_cast_direct_load_failed">Couldn\'t prepare this video for direct cast</string>
     <string name="mobile_cast_direct_no_wifi">Direct cast needs the phone and TV on the same Wi-Fi</string>
     <string name="mobile_cast_link_code">Link with TV code</string>
-    <string name="mobile_cast_car">Car</string>
-    <string name="mobile_cast_car_subtitle">PaniTune carries on in the car</string>
-    <string name="mobile_cast_car_playing">Playing in the car</string>
     <string name="mobile_cast_link_code_subtitle">Works with YouTube and PaniTube TV / SmartTube TV</string>
     <string name="mobile_cast_code_hint">12-digit code</string>
     <string name="mobile_cast_code_title">Link TV</string>

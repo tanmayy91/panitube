@@ -56,16 +56,6 @@
     <string name="mobile_watch_like">Lubię to</string>
     <string name="mobile_watch_dislike">Nie lubię</string>
     <string name="mobile_watch_share">Udostępnij</string>
-    <string name="mobile_lyrics">Tekst</string>
-    <string name="mobile_lyrics_none">Tekst tej piosenki jest niedostępny</string>
-    <string name="mobile_lyrics_source">Źródło: %1$s</string>
-    <string name="mobile_lyrics_provider_description">Dostawca tekstu: %1$s</string>
-    <string name="mobile_lyrics_provider_choose">Wybierz dostawcę tekstu</string>
-    <string name="mobile_lyrics_provider_current">Obecny dostawca</string>
-    <string name="mobile_lyrics_provider_found">Znaleziono tekst · Dotknij, aby użyć</string>
-    <string name="mobile_lyrics_provider_fetching">Pobieranie tekstu&#8230;</string>
-    <string name="mobile_lyrics_provider_not_fetched">Dotknij, aby pobrać</string>
-    <string name="mobile_lyrics_provider_not_found">Nie znaleziono tekstu</string>
     <string name="mobile_watch_save">Zapisz</string>
     <string name="mobile_watch_saved">Zapisano</string>
     <string name="mobile_watch_subscribe">Subskrybuj</string>

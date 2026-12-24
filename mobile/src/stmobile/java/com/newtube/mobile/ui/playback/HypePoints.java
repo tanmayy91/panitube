@@ -34,14 +34,14 @@ final class HypePoints {
             done.accept(cached.isEmpty() ? null : cached);
             return;
         }
-        Lyrics.POOL.execute(() -> {
+        PlayerWorkers.POOL.execute(() -> {
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); // never before playback
             String points;
             try {
-                points = parse(Lyrics.body(new Request.Builder()
+                points = parse(MobileHttp.body(new Request.Builder()
                         .url("https://www.youtube.com/youtubei/v1/next?prettyPrint=false")
                         .post(RequestBody.create("{\"context\":" + MWEB + ",\"videoId\":" + JSONObject.quote(videoId) + "}",
-                                MusicLink.JSON))
+                                MobileHttp.JSON))
                         .build()));
             } catch (Exception e) {
                 Log.w(TAG, videoId + ": " + e);
@@ -56,7 +56,7 @@ final class HypePoints {
     /** The count the card rolls up to (RollTo), else the one it starts at; "" when there is none. */
     static String parse(String json) throws Exception {
         List<JSONObject> found = new ArrayList<>();
-        Lyrics.findAll(new JSONObject(json), "hypePointsEntity", found);
+        PlayerWorkers.findAll(new JSONObject(json), "hypePointsEntity", found);
         for (JSONObject entity : found) {
             for (String key : new String[]{"expandedRollToNumber", "expandedRollFromNumber"}) {
                 JSONObject number = entity.optJSONObject(key);

@@ -56,7 +56,6 @@ public final class MiniPlayerBridge {
          */
         int getMiniCardBottomOffsetPx();
 
-        /** MEETUNE(song pill): show this screen's card again now (the song's pill closed over it). */
         default void syncMiniCard() {
         }
     }
@@ -342,63 +341,15 @@ public final class MiniPlayerBridge {
         ViewManager.instance(context).startView(PlaybackView.class);
     }
 
-    /** MEETUNE: the next song, from the music pill. No-op when no mini session is active. */
-    public static void next() {
-        if (isActive()) {
-            sActivity.get().nextFromMiniPlayer();
-        }
-    }
-
-    /** MEETUNE: the song before, from a swipe on the music pill. No-op when no mini session is active. */
-    public static void previous() {
-        if (isActive()) {
-            sActivity.get().previousFromMiniPlayer();
-        }
+    public static boolean claim() {
+        return isActive();
     }
 
     /**
-     * MEETUNE: a MeeTube screen ({@code music} false) or MeeTune ({@code music} true) comes to the
-     * front. The other side's song or video never plays or shows there: it pauses, and this side's
-     * own parked session, if any, comes back paused in its place. True when the docked session is
-     * now this side's (show it), false when there is none for this side (hide the card).
+     * Close from the bar's X and retire the hidden playback activity.
      */
-    /** MeeTune's Streaming quality changed: the song playing (if one is) takes it now. */
-    public static void applyMusicQuality() {
-        MobilePlaybackActivity activity = sActivity.get();
-        if (activity != null) activity.applyMeeTuneQuality();
-    }
-
-    public static boolean claim(boolean music) {
-        if (!isActive()) {
-            com.newtube.mobile.ui.meetune.MeeTubeSongPill.hide();
-            return false;
-        }
-        MobilePlaybackActivity activity = sActivity.get();
-        // MEETUNE(song pill): a song playing when MeeTube comes to the front plays on there in its own pill
-        if (music) {
-            com.newtube.mobile.ui.meetune.MeeTubeSongPill.hide(); // back in MeeTune: its own pill has the song
-        } else if (com.newtube.mobile.ui.meetune.MeeTubeSongPill.show()) {
-            return false;
-        }
-        if (com.newtube.mobile.ui.meetune.MeeTune.isMusic(activity.getVideo()) == music) {
-            return true;
-        }
-        activity.getSharedPlayer().pause();
-        return activity.restoreParked(music);
-    }
-
-    /**
-     * Close from the bar's X. MEETUNE: when the other side (MeeTube or MeeTune) has a parked session,
-     * it takes the player back, paused and hidden here, and true is returned: the caller puts back the
-     * volume it lowered for the close. Otherwise {@link #closeAll()}.
-     */
-    public static boolean close() {
-        MobilePlaybackActivity activity = sActivity.get();
-        if (isActive() && activity.closeToParked()) {
-            return true;
-        }
+    public static void close() {
         closeAll();
-        return false;
     }
 
     /** Stop playback and finish the hidden playback activity, the other side's parked session with it. */

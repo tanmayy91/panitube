@@ -365,7 +365,6 @@ final class ButtonsPreview extends View {
             case "mobile_watch_save": return R.drawable.ic_player_playlist_add;
             case "mobile_watch_share": return R.drawable.ic_watch_share;
             case "mobile_watch_ask": return R.drawable.ic_watch_ask;
-            case "mobile_watch_music": return R.drawable.ic_watch_lyrics;
             default: return R.drawable.ic_watch_download;
         }
     }
@@ -376,7 +375,6 @@ final class ButtonsPreview extends View {
             case "mobile_watch_save": return R.string.mobile_watch_save;
             case "mobile_watch_share": return R.string.mobile_watch_share;
             case "mobile_watch_ask": return R.string.mobile_ask;
-            case "mobile_watch_music": return R.string.mobile_lyrics;
             default: return R.string.dialog_download;
         }
     }
