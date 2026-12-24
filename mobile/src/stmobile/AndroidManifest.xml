@@ -47,8 +47,6 @@
          primitives, which only the Vibrator plays - View.performHapticFeedback has no way to ask
          for them. Normal, auto-granted permission. -->
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- MeeTune's Phone music (issue #383): the songs already on the phone. -->
-    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <!-- MEETUBE(tv install): finding and reaching the TV on the Wi-Fi (asked for on Android 17+). -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
@@ -700,29 +698,6 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_now_playing_info" />
         </receiver>
-        <!-- MEETUNE(widgets): MeeTune's cover card and glass pill (MeeTuneWidget). -->
-        <receiver
-            android:name="com.newtube.mobile.ui.meetune.MeeTuneWidget$Square"
-            android:label="@string/meetune_widget_square"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_meetune_square_info" />
-        </receiver>
-        <receiver
-            android:name="com.newtube.mobile.ui.meetune.MeeTuneWidget$Pill"
-            android:label="@string/meetune_widget_pill"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_meetune_pill_info" />
-        </receiver>
 
         <!--
           Cast-session foreground service (casting wave). While a Lounge session is active the
@@ -835,16 +810,6 @@
             android:screenOrientation="unspecified"
             android:theme="@style/Theme.NewTube" />
 
-        <!-- MEETUNE: the music screen (Home / Explore / Library / Search). -->
-        <activity
-            android:name="com.newtube.mobile.ui.meetune.MeeTuneActivity"
-            android:exported="false"
-            android:launchMode="singleTop"
-            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection|keyboardHidden|uiMode"
-            android:screenOrientation="unspecified"
-            android:windowSoftInputMode="adjustNothing"
-            android:theme="@style/Theme.NewTube" />
-
         <activity
             android:name="com.newtube.mobile.ui.channel.MobileChannelActivity"
             android:exported="false"
@@ -943,38 +908,6 @@
             android:screenOrientation="unspecified"
             android:theme="@style/Theme.NewTube" />
 
-        <!-- MEETUBE(android auto, issue #253): MeeTune in the car, sound only, on its own player
-             (CarMediaService). The phone's player and screens never use it. The car shows it as MeeTune,
-             with MeeTune's icon: it plays only music. -->
-        <service
-            android:name="com.newtube.mobile.car.CarMediaService"
-            android:icon="@drawable/ic_meetune"
-            android:label="@string/meetune_name"
-            android:exported="true"
-            android:foregroundServiceType="mediaPlayback">
-            <intent-filter>
-                <action android:name="androidx.media3.session.MediaLibraryService" />
-                <action android:name="android.media.browse.MediaBrowserService" />
-            </intent-filter>
-            <!-- Android Automotive OS: list this service in the car's media screen even though the
-                 app also has a phone launcher icon. -->
-            <meta-data android:name="androidx.car.app.launchable" android:value="true" />
-        </service>
-        <!-- Cover art for the car: serves only YouTube image hosts (CarArtProvider). -->
-        <provider
-            android:name="com.newtube.mobile.car.CarArtProvider"
-            android:authorities="${applicationId}.carart"
-            android:exported="true" />
-        <meta-data
-            android:name="com.google.android.gms.car.application"
-            android:resource="@xml/automotive_app_desc" />
-        <meta-data
-            android:name="com.google.android.gms.car.application.theme"
-            android:resource="@style/Theme.MeeTube.Car" />
-        <!-- The same opt-in for cars that run Android themselves (Android Automotive OS). -->
-        <meta-data
-            android:name="com.android.automotive"
-            android:resource="@xml/automotive_app_desc" />
     </application>
 
 </manifest>

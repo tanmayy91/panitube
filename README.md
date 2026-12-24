@@ -10,7 +10,7 @@
 
 **PaniTube is an open-source YouTube alternative for Android — a YouTube client with no ads, background playback, and a liquid-glass, iOS-looking interface.**
 
-Watch YouTube videos and YouTube Music in one app: no ads, no interruptions, synced lyrics, background playback, picture-in-picture, and one-tap downloads up to 4K. PaniTube is free and open source, built in public by [GitHub Actions](https://github.com/himadrijunior/panitube/actions/workflows/build.yml).
+Watch YouTube videos with no ads, background playback, picture-in-picture, and one-tap downloads up to 4K. PaniTube is free and open source, built in public by [GitHub Actions](https://github.com/himadrijunior/panitube/actions/workflows/build.yml).
 
 > [!IMPORTANT]
 > PaniTube is not affiliated with, endorsed by, or connected to [YouTube](https://www.youtube.com) or Google in any way. Use it at your own discretion.
@@ -22,30 +22,11 @@ Watch YouTube videos and YouTube Music in one app: no ads, no interruptions, syn
 - **Most phones:** pick the `arm64-v8a` APK. **Older / 32-bit phones:** `armeabi-v7a`. **Not sure:** the `universal` APK works on all of them.
 - **Updating:** every PaniTube APK is signed with the same release key and a rising version code, so a new APK installs over the old one — you never have to delete the app to update it.
 
-<p align="center"><img src=".github/assets/panitube/showcase.webp" width="100%" alt="PaniTube in seven cards: Watch (no ads, real dislikes), Synced lyrics (every line, right on time), Home (videos play as you scroll), Channels (posts, Shorts and live chat), YouTube mode (the look you know), Equalizer (tune how it sounds) and Offline (4K, smart and auto downloads)"></p>
-
 <p align="center"><a href="https://github.com/himadrijunior/panitube/releases/latest"><b>⬇ Download the latest PaniTube</b></a></p>
 
 ## What PaniTube does
 
 <table>
-<tr>
-<td width="25%"><img src=".github/assets/panitube/screens/meetune_home_new.jpg" alt="PaniTube's music side, home"></td>
-<td width="25%"><img src=".github/assets/panitube/screens/meetune_player.jpg" alt="PaniTube's music player with synced lyrics"></td>
-<td width="50%">
-
-### PaniTune, your music side (beta)
-One app for YouTube videos **and** YouTube Music. Tap the logo on Home and PaniTube turns into a music app; tap it again to go back.
-
-- 🎤 **AI Karaoke (beta):** removes the vocals from any song right on your phone, so you can sing along. Nothing is uploaded.
-- 🎧 **Music Mix:** songs flow into each other like a DJ set, with no volume jumps or cut vocals.
-- **Your music:** YouTube Music's Home, Explore, Library and Search, with albums, artists, playlists, moods and your liked songs.
-- **A real music player:** synced lyrics, a moving cover, the song's format on a glass pill, and a radio that keeps the songs coming.
-- **Sound that surrounds you:** spatial sound, headphone correction, Dolby, and crossfade between songs.
-- 🚗 **Android Auto:** PaniTune in your car with Home, Made for you, Recents and Library, voice search and lyrics.
-
-</td>
-</tr>
 <tr>
 <td width="25%"><img src=".github/assets/panitube/screens/home.jpg" alt="PaniTube Home with autoplay"></td>
 <td width="25%"><img src=".github/assets/panitube/screens/youtube_mode.jpg" alt="PaniTube YouTube mode"></td>
@@ -67,12 +48,11 @@ The compact watch page puts the actions beside Subscribe and the top comments ri
 </td>
 </tr>
 <tr>
-<td width="25%"><img src=".github/assets/panitube/lyrics.jpg" alt="PaniTube synced lyrics"></td>
 <td width="25%"><img src=".github/assets/panitube/screens/equalizer.jpg" alt="PaniTube equalizer in the player"></td>
 <td width="50%">
 
-### Synced lyrics and an equalizer
-Music videos get live, line-by-line lyrics from the provider you pick. The **equalizer** sits in the player menu, with presets or your own bands applied live, original audio and volume up to 200%.
+### An equalizer
+The **equalizer** sits in the player menu, with presets or your own bands applied live, original audio and volume up to 200%.
 
 </td>
 </tr>
@@ -122,7 +102,7 @@ Save videos up to **4K** in any folder you pick. **Smart downloads** remember yo
 ## Questions about PaniTube
 
 ### What is PaniTube?
-PaniTube is a free, open-source YouTube alternative app for Android, made by [Himadri Shekhor Roy](https://github.com/himadrijunior). It plays YouTube videos, Shorts, live streams and YouTube Music without the official YouTube app — with no ads, background playback, SponsorBlock, and downloads.
+PaniTube is a free, open-source YouTube alternative app for Android, made by [Himadri Shekhor Roy](https://github.com/himadrijunior). It plays YouTube videos, Shorts and live streams without the official YouTube app — with no ads, background playback, SponsorBlock, and downloads.
 
 ### Is PaniTube a YouTube alternative?
 Yes. PaniTube is one of the open-source YouTube alternatives for Android, alongside other YouTube forks and patched YouTube clients. You install PaniTube as its own app; it does not modify YouTube on your phone.
@@ -155,7 +135,7 @@ A tagged release build (`v1.0.0` and up) is built by [`.github/workflows/release
 
 ## Keywords
 
-YouTube alternative, YouTube client, YouTube fork, YouTube patch alternative, open-source YouTube app, ad-free YouTube, YouTube without ads, background play YouTube, YouTube Music alternative, liquid glass app, iOS-looking Android app, PaniTube APK, free YouTube downloader app, Android open source.
+YouTube alternative, YouTube client, YouTube fork, YouTube patch alternative, open-source YouTube app, ad-free YouTube, YouTube without ads, background play YouTube, liquid glass app, iOS-looking Android app, PaniTube APK, free YouTube downloader app, Android open source.
 
 ## Credits
 

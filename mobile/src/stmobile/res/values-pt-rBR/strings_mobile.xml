@@ -56,16 +56,6 @@
     <string name="mobile_watch_like">Gostei</string>
     <string name="mobile_watch_dislike">Não gostei</string>
     <string name="mobile_watch_share">Compartilhar</string>
-    <string name="mobile_lyrics">Letra</string>
-    <string name="mobile_lyrics_none">A letra não está disponível para esta música</string>
-    <string name="mobile_lyrics_source">Fonte: %1$s</string>
-    <string name="mobile_lyrics_provider_description">Fornecedor da letra: %1$s</string>
-    <string name="mobile_lyrics_provider_choose">Escolher fornecedor da letra</string>
-    <string name="mobile_lyrics_provider_current">Fornecedor atual</string>
-    <string name="mobile_lyrics_provider_found">Letra encontrada · Toque para usar</string>
-    <string name="mobile_lyrics_provider_fetching">Buscando a letra…</string>
-    <string name="mobile_lyrics_provider_not_fetched">Toque para buscar</string>
-    <string name="mobile_lyrics_provider_not_found">Letra não encontrada</string>
     <string name="mobile_watch_save">Salvar</string>
     <string name="mobile_watch_saved">Salvo</string>
     <string name="mobile_watch_subscribe">Inscrever-se</string>

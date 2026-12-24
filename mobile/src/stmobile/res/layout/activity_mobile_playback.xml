@@ -1229,7 +1229,6 @@
 
         <include layout="@layout/mobile_comments_panel" />
         <include layout="@layout/mobile_description_panel" />
-        <include layout="@layout/mobile_lyrics_panel" />
         <include layout="@layout/mobile_transcript_panel" />
         <include layout="@layout/mobile_chapters_panel" />
         <include layout="@layout/mobile_ask_panel" />
@@ -1240,7 +1239,7 @@
 
     <!-- MEETUBE(issue #230): a wide landscape window's right column, YouTube's tablet page. The
          related views move in here from mobile_watch_content while it shows, and the comments,
-         description, lyrics and transcript panels from mobile_watch_area, so they open full height
+         description and transcript panels from mobile_watch_area, so they open full height
          over Up next (applyWatchSide). -->
     <FrameLayout
         android:id="@+id/mobile_watch_side"

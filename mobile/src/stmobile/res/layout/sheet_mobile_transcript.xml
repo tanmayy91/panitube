@@ -2,7 +2,7 @@
 <!--
   MEETUBE(transcript): the video's transcript under it, like YouTube's panel: a search field, then a
   line per caption with its time. The line being said lights up and stays in view; a tap plays from
-  it (TranscriptSheet). The frosted sheet glass, sized to stop under the video like Lyrics.
+  it (TranscriptSheet). The frosted sheet glass is sized to stop under the video.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"

@@ -193,7 +193,7 @@ final class AppPages {
                 80, Tiles.LOADER, Tiles.LOADER, Tiles.LOADER, Tiles.LOADER,
                 Tiles.LOADER, Tiles.LOADER, Tiles.LOADER, Tiles.LOADER));
 
-        // MEETUBE(font): every screen's text, MeeTube's and MeeTune's (AppFont; Android 8+).
+        // MEETUBE(font): every screen's text (AppFont; Android 8+).
         if (com.newtube.mobile.ui.common.AppFont.isSupported()) {
             rows.add(SettingsRow.<String>choice(context.getString(R.string.mobile_settings_font))
                     .option(context.getString(R.string.mobile_theme_system), com.newtube.mobile.ui.common.AppFont.SYSTEM)

@@ -28,7 +28,6 @@ import com.liskovsoft.smartyoutubetv2.common.misc.NetPath;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.newtube.mobile.ui.common.UsageStats;
 import com.newtube.mobile.discord.DiscordPresence;
-import com.newtube.mobile.ui.meetune.MeeTune;
 
 import android.os.Handler;
 import android.os.Looper;
@@ -155,29 +154,7 @@ public class Media3PlayerController implements Player.Listener {
      */
     private float mUserVolume = 1f;
     private float mLoudnessGain = 1f;
-    /** MEETUNE(crossfade): 0..1 over the user's volume while a song fades in; 1 otherwise. */
-    private float mFadeGain = 1f;
-    /** The crossfade drives {@link #mFadeGain} (it set it below 1): song-change fades stay out of its way. */
-    private boolean mExternalFade;
-    /**
-     * MEETUNE(smooth switch): a song changed by hand (next, previous, a tap in the queue) eases out over
-     * {@link #SWITCH_OUT_MS} before it stops, and the next one rises over {@link #SWITCH_IN_MS}. An open
-     * that arrives during the fade-out waits for it ({@link #mPendingOpen}).
-     */
-    private static final long SWITCH_OUT_MS = 800;
-    private static final long SWITCH_IN_MS = 1200;
-    /** Pause eases out, play eases back in (same setting). */
-    private static final long PAUSE_OUT_MS = 350;
-    private static final long PLAY_IN_MS = 600;
-    /** A fade ends at this level, then the gain drops to 0: below it the cut cannot be heard. */
-    private static final float FADE_FLOOR_DB = -40f;
-    private long mFadeInMs = SWITCH_IN_MS;
-    private boolean mFadingPause;
     @Nullable private static Media3PlayerController sCurrent;
-    @Nullable private Runnable mSwitchFade;
-    @Nullable private Runnable mPendingOpen;
-    private boolean mFadeInArmed;
-    private boolean mFadingOut;
     @Nullable private AudioEffects mAudioEffects;
     /**
      * NEWTUBE(loudness): follows the format the audio renderer is actually fed. Not
@@ -639,11 +616,6 @@ public class Media3PlayerController implements Player.Listener {
             return;
         }
 
-        if (mFadingOut) { // still easing the last song out: open after it
-            mPendingOpen = () -> openMediaSource(mediaSource, netPathType);
-            return;
-        }
-
         if (mediaSource == null) {
             mEventListener.onEngineError(
                     ExoPlaybackException.TYPE_SOURCE, -1,
@@ -1028,28 +1000,6 @@ public class Media3PlayerController implements Player.Listener {
             return;
         }
         if (!play) mPauseBy = pauseCaller();
-        // MEETUNE(smooth switch): with smooth song changes on, a pause eases out and a play eases in.
-        boolean smooth = !mExternalFade && !mFadingOut && MeeTune.isMusic(getVideo()) && MeeTune.smoothSwitch(mContext);
-        if (play && mFadingPause) {
-            mFadingPause = false; // changed its mind mid-fade: rise again from where it is
-            ramp(true, PLAY_IN_MS, null);
-            return;
-        }
-        if (!play && smooth && mPlayer.isPlaying()) {
-            if (mFadingPause) return;
-            mFadingPause = true;
-            mFadeInArmed = false;
-            ramp(false, PAUSE_OUT_MS, () -> {
-                mFadingPause = false;
-                if (mPlayer != null) mPlayer.setPlayWhenReady(false);
-                armFadeIn(PLAY_IN_MS);
-            });
-            return;
-        }
-        if (play && smooth && !mPlayer.isPlaying() && mSwitchFade == null && !mFadeInArmed) {
-            applyFadeGain(0f); // paused some other way (focus, a headset): still ease back in
-            armFadeIn(PLAY_IN_MS);
-        }
         mPlayer.setPlayWhenReady(play);
     }
 
@@ -1061,13 +1011,7 @@ public class Media3PlayerController implements Player.Listener {
     }
 
     public boolean getPlayWhenReady() {
-        return mPlayer != null && mPlayer.getPlayWhenReady() && !mFadingPause;
-    }
-
-    /** MEETUNE: the audio track playing now, for the music player's format line. */
-    @androidx.annotation.Nullable
-    public androidx.media3.common.Format getPlayingAudioFormat() {
-        return mPlayer != null ? mPlayer.getAudioFormat() : null;
+        return mPlayer != null && mPlayer.getPlayWhenReady();
     }
 
     public boolean isPlaying() {
@@ -1101,85 +1045,10 @@ public class Media3PlayerController implements Player.Listener {
         mFirstFrameLogged = false; // new open = a fresh NetPath first-frame milestone
         mResumeSnap.onPrepare();
         disarmRepoint();
-        mPendingOpen = null;
-
-        boolean smooth = !mExternalFade && MeeTune.isMusic(getVideo()) && MeeTune.smoothSwitch(mContext);
-        if (mFadingOut) {
-            return; // already easing out; it stops the player when done
-        }
-        stopSwitchFade();
-        if (smooth && containsMedia() && mPlayer.isPlaying() && mFadeGain > 0.01f) {
-            fadeOutThenStop();
-            return;
-        }
         if (containsMedia()) {
             mPlayer.stop();
             mPlayer.clearMediaItems();
         }
-        if (smooth) {
-            applyFadeGain(0f);
-            armFadeIn(SWITCH_IN_MS);
-        } else if (!mExternalFade) {
-            applyFadeGain(1f);
-        }
-    }
-
-    private void fadeOutThenStop() {
-        mFadingOut = true;
-        ramp(false, SWITCH_OUT_MS, () -> {
-            mFadingOut = false;
-            if (mPlayer != null) {
-                mPlayer.stop();
-                mPlayer.clearMediaItems();
-            }
-            armFadeIn(SWITCH_IN_MS);
-            MeeTune.smoothSwitchHint(mContext);
-            Runnable open = mPendingOpen;
-            mPendingOpen = null;
-            if (open != null) open.run();
-        });
-    }
-
-    private void armFadeIn(long ms) {
-        mFadeInArmed = true;
-        mFadeInMs = ms;
-    }
-
-    /**
-     * Eases {@link #mFadeGain} to full (in) or to silence (out), then runs {@code done}. The level moves
-     * evenly in dB, which the ear hears as an even fade; an even amplitude curve stays loud until its
-     * last moment and sounds like a cut. A ramp from part way takes the matching part of {@code ms}.
-     */
-    private void ramp(boolean in, long ms, @Nullable Runnable done) {
-        if (mSwitchFade != null) mMainHandler.removeCallbacks(mSwitchFade);
-        float fromDb = mFadeGain > 0.01f ? 20f * (float) Math.log10(mFadeGain) : FADE_FLOOR_DB;
-        float toDb = in ? 0f : FADE_FLOOR_DB;
-        long span = Math.max(1, (long) (ms * (toDb - fromDb) / (in ? -FADE_FLOOR_DB : FADE_FLOOR_DB)));
-        long start = android.os.SystemClock.uptimeMillis();
-        mSwitchFade = new Runnable() {
-            @Override
-            public void run() {
-                float t = Math.min(1f, (android.os.SystemClock.uptimeMillis() - start) / (float) span);
-                applyFadeGain(t >= 1f && !in ? 0f : (float) Math.pow(10, (fromDb + (toDb - fromDb) * t) / 20));
-                if (t < 1f) {
-                    mMainHandler.postDelayed(this, 16);
-                    return;
-                }
-                mSwitchFade = null;
-                if (done != null) done.run();
-            }
-        };
-        mMainHandler.post(mSwitchFade);
-    }
-
-    private void stopSwitchFade() {
-        if (mSwitchFade != null) {
-            mMainHandler.removeCallbacks(mSwitchFade);
-            mSwitchFade = null;
-        }
-        mFadeInArmed = false;
-        mFadingOut = false;
-        mFadingPause = false;
     }
 
     // ---------------------------------------------------------------------------------
@@ -1251,11 +1120,9 @@ public class Media3PlayerController implements Player.Listener {
             mNextPreloader = null;
         }
 
-        stopSwitchFade();
-        mPendingOpen = null;
         if (mPlayer != null) {
             if (mPlayer.isPlaying()) {
-                UsageStats.playing(false, MeeTune.isMusic(getVideo())); // MEETUBE(stats): listener is removed before stop
+                UsageStats.playing(false);
             }
             mPlayer.removeListener(this);
             mPlayer.removeAnalyticsListener(mOpenPhaseLog);
@@ -1275,7 +1142,6 @@ public class Media3PlayerController implements Player.Listener {
         }
         DiscordPresence.update(mContext, this); // MEETUBE(discord): released, the card goes
         mHoldBase = null;
-        mTempoTrim = 1f;
     }
 
     /**
@@ -1342,7 +1208,7 @@ public class Media3PlayerController implements Player.Listener {
 
     public void setVideo(Video video) {
         mVideo = new WeakReference<>(video);
-        UsageStats.updateScreen(); // MEETUNE(stats): count the player on the new side even while it loads
+        UsageStats.updateScreen();
     }
 
     public Video getVideo() {
@@ -1420,13 +1286,6 @@ public class Media3PlayerController implements Player.Listener {
      * playback (see {@link Media3TrackAdapter#setVideoTrackDisabled}). Routed through the adapter
      * so the track selector has a single owner for its parameters.
      */
-    /** MEETUNE: MeeTune's Streaming quality on a song; a MeeTube video plays with no cap. */
-    public void setMaxAudioBitrate(int bitsPerSecond) {
-        if (mTrackAdapter != null) {
-            mTrackAdapter.setMaxAudioBitrate(bitsPerSecond);
-        }
-    }
-
     public void setVideoTrackDisabled(boolean disabled) {
         if (disabled && mNextPreloader != null) {
             mNextPreloader.cancel("background-audio");
@@ -1518,35 +1377,12 @@ public class Media3PlayerController implements Player.Listener {
      */
     @Nullable
     private PlaybackParameters mHoldBase;
-    /** MEETUNE(automix): {@link #setTempoTrim}, 1 when off. */
-    private float mTempoTrim = 1f;
-
     /** The chosen speed - during a press-and-hold boost, the speed it returns to. */
     public float getSpeed() {
         if (mHoldBase != null) {
             return mHoldBase.speed;
         }
-        return mPlayer != null ? mPlayer.getPlaybackParameters().speed / mTempoTrim : -1;
-    }
-
-    /**
-     * MEETUNE(automix): plays at the chosen speed times {@code trim}, pitch kept, to lock an incoming song's beat
-     * to the outgoing one's. Like a press-and-hold boost nothing saves or shows it ({@link #getSpeed} keeps the
-     * chosen speed); 1 ends it.
-     */
-    public void setTempoTrim(float trim) {
-        if (mPlayer == null || trim <= 0) {
-            return;
-        }
-        if (mHoldBase != null) { // mid-hold: the hold ends on the trimmed speed
-            mHoldBase = new PlaybackParameters(mHoldBase.speed / mTempoTrim * trim, mHoldBase.pitch);
-            mTempoTrim = trim;
-            return;
-        }
-        PlaybackParameters now = mPlayer.getPlaybackParameters();
-        float speed = now.speed / mTempoTrim * trim;
-        mTempoTrim = trim;
-        mPlayer.setPlaybackParameters(new PlaybackParameters(speed, now.pitch));
+        return mPlayer != null ? mPlayer.getPlaybackParameters().speed : -1;
     }
 
     /**
@@ -1559,24 +1395,13 @@ public class Media3PlayerController implements Player.Listener {
     }
 
     public void setSpeed(float speed) {
-        setSpeed(speed, true);
-    }
-
-    /**
-     * {@code remember} false: no speed-changed event, so the speed memory (global, per channel, per
-     * video) keeps the video speed while a MeeTune song plays at its own (issue #265).
-     */
-    public void setSpeed(float speed, boolean remember) {
         if (mPlayer != null && speed > 0) {
             if (mHoldBase != null) {
                 mHoldBase = withSpeed(mHoldBase, speed); // chosen mid-hold: the hold ends on it
             } else {
-                mPlayer.setPlaybackParameters(withSpeed(mPlayer.getPlaybackParameters(), speed * mTempoTrim));
+                mPlayer.setPlaybackParameters(withSpeed(mPlayer.getPlaybackParameters(), speed));
             }
-
-            if (remember) {
-                mEventListener.onSpeedChanged(speed);
-            }
+            mEventListener.onSpeedChanged(speed);
         }
     }
 
@@ -1639,39 +1464,11 @@ public class Media3PlayerController implements Player.Listener {
         if (mPlayer != null && volume >= 0 && !Float.isInfinite(volume)) {
             mUserVolume = volume;
             // MEETUBE(issue #177): media3 stays at <= 1; the session effect supplies the boost.
-            mPlayer.setVolume(Math.min(volume, 1f) * mLoudnessGain * mFadeGain);
+            mPlayer.setVolume(Math.min(volume, 1f) * mLoudnessGain);
             if (mAudioEffects != null) {
                 mAudioEffects.setVolume(volume);
             }
         }
-    }
-
-    /** MEETUNE(crossfade): a fade over the user's volume, which stays as set ({@link #getVolume}). */
-    /** MEETUNE(crossfade): the volume before any fade (the user's, times loudness), for the tail to match. */
-    public float getBaseVolume() {
-        return Math.min(mUserVolume, 1f) * mLoudnessGain;
-    }
-
-    public void setFadeGain(float gain) {
-        if (gain >= 1f && !mExternalFade) {
-            return; // the crossfade resetting a fade it never started: leave a song-change fade running
-        }
-        stopSwitchFade(); // the crossfade owns the fade now
-        mExternalFade = gain < 1f;
-        applyFadeGain(gain);
-    }
-
-    private void applyFadeGain(float gain) {
-        mFadeGain = Math.max(0f, Math.min(1f, gain));
-        if (mPlayer != null) {
-            mPlayer.setVolume(Math.min(mUserVolume, 1f) * mLoudnessGain * mFadeGain);
-        }
-    }
-
-    /** MEETUNE(crossfade): the player itself, for the position and speed a crossfade follows. */
-    @Nullable
-    public ExoPlayer getExoPlayer() {
-        return mPlayer;
     }
 
     public float getVolume() {
@@ -1691,14 +1488,13 @@ public class Media3PlayerController implements Player.Listener {
         AudioLoudness loudness = video != null ? video.loudness : null;
         Float db = null;
         float gain = 1f;
-        if (loudness != null && PlayerTweaksData.instance(mContext).isPlayerAutoVolumeEnabled()
-                && (!MeeTune.isMusic(video) || MeeTune.loudness(mContext))) {
+        if (loudness != null && PlayerTweaksData.instance(mContext).isPlayerAutoVolumeEnabled()) {
             db = loudness.dbFor(audio.id, audio.label, audio.language);
             gain = AudioLoudness.gain(db);
         }
         if (gain != mLoudnessGain) {
             mLoudnessGain = gain;
-            mPlayer.setVolume(Math.min(mUserVolume, 1f) * mLoudnessGain * mFadeGain);
+            mPlayer.setVolume(Math.min(mUserVolume, 1f) * mLoudnessGain);
             NetPath.log("loudness video=" + getVideoId() + " format=" + audio.id + " db=" + db
                     + " gain=" + gain);
         }
@@ -1726,7 +1522,7 @@ public class Media3PlayerController implements Player.Listener {
             mOnSourceChanged = false;
 
             mEventListener.onVideoLoaded(getVideo());
-            UsageStats.videoOpened(MeeTune.isMusic(getVideo())); // MEETUBE(stats)
+            UsageStats.videoOpened();
             DiscordPresence.update(mContext, this); // MEETUBE(discord): next song or video
 
             if (mOnVideoLoaded != null) {
@@ -1761,11 +1557,7 @@ public class Media3PlayerController implements Player.Listener {
 
     @Override
     public void onIsPlayingChanged(boolean isPlaying) {
-        if (isPlaying && mFadeInArmed && mSwitchFade == null) {
-            mFadeInArmed = false;
-            ramp(true, mFadeInMs, null);
-        }
-        UsageStats.playing(isPlaying, MeeTune.isMusic(getVideo())); // MEETUBE(stats): watch or listen time
+        UsageStats.playing(isPlaying);
         DiscordPresence.update(mContext, this); // MEETUBE(discord): play shows the card, pause takes it down
     }
 

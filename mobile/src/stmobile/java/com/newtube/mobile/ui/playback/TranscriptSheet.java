@@ -8,16 +8,19 @@ import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
+import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.LinearSmoothScroller;
 import androidx.recyclerview.widget.RecyclerView;
@@ -39,7 +42,7 @@ import okhttp3.Request;
 
 /**
  * MEETUBE(transcript): the video's transcript under it, like YouTube's panel. YouTube's own
- * get_transcript refuses this app (LyricsSources), but its panel is the caption track, and the
+ * get_transcript refuses this app, but its panel is the caption track, and the
  * player already holds those links: one is fetched as json3 (an event per caption) here. The
  * uploader's captions win over the automatic ones. The line being said lights up and stays in view
  * until the person scrolls; a tap plays from a line; the search field keeps the matching lines.
@@ -52,6 +55,60 @@ final class TranscriptSheet {
     private static final long REPLAY_TICK_MS = 40;
 
     private TranscriptSheet() {
+    }
+
+    static Runnable releaseOnDetach(View body, Runnable release) {
+        View.OnAttachStateChangeListener listener = new View.OnAttachStateChangeListener() {
+            @Override
+            public void onViewAttachedToWindow(@NonNull View view) {
+            }
+
+            @Override
+            public void onViewDetachedFromWindow(@NonNull View view) {
+                view.removeOnAttachStateChangeListener(this);
+                release.run();
+            }
+        };
+        body.addOnAttachStateChangeListener(listener);
+        return () -> {
+            body.removeOnAttachStateChangeListener(listener);
+            release.run();
+        };
+    }
+
+    static void setMorphAlpha(@Nullable BottomSheetDialog sheet, float alpha) {
+        Window window = sheet != null ? sheet.getWindow() : null;
+        View decor = window != null ? window.peekDecorView() : null;
+        if (decor != null) {
+            decor.setAlpha(alpha);
+        }
+    }
+
+    static void leaveVideoFree(Window window, View video) {
+        window.addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL);
+        View container = window.findViewById(com.google.android.material.R.id.container);
+        if (container != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(container, (view, insets) -> insets);
+        }
+        View decor = window.getDecorView();
+        int[] at = new int[2];
+        decor.getViewTreeObserver().addOnPreDrawListener(() -> {
+            if (decor.getHeight() == 0) {
+                return true;
+            }
+            decor.getLocationOnScreen(at);
+            int bottom = at[1] + decor.getHeight();
+            video.getLocationOnScreen(at);
+            int height = bottom - (at[1] + video.getHeight());
+            if (height <= 0 || height == decor.getHeight()) {
+                return true;
+            }
+            WindowManager.LayoutParams params = window.getAttributes();
+            params.gravity = Gravity.BOTTOM;
+            params.height = height;
+            window.setAttributes(params);
+            return false;
+        });
     }
 
     /** The player, as the transcript drives it. */
@@ -135,15 +192,14 @@ final class TranscriptSheet {
     static String timedText(@NonNull MediaSubtitle track) throws Exception {
         String url = track.getBaseUrl().replaceAll("([?&])fmt=[^&]*", "$1fmt=json3");
         StringBuilder out = new StringBuilder();
-        for (Line line : parse(Lyrics.body(new Request.Builder().url(url.contains("fmt=json3") ? url : url + "&fmt=json3").build()))) {
+        for (Line line : parse(MobileHttp.body(new Request.Builder().url(url.contains("fmt=json3") ? url : url + "&fmt=json3").build()))) {
             out.append('[').append(line.time).append("] ").append(line.text).append('\n');
         }
         return out.toString();
     }
 
-    /** {@code noLyrics}: opened by the Lyrics panel in its place, so the header says the song has none. */
     static BottomSheetDialog create(@NonNull Activity activity, @NonNull MediaSubtitle track, @Nullable View video,
-                                    @NonNull Playback playback, boolean noLyrics) {
+                                    @NonNull Playback playback) {
         BottomSheetDialog dialog = Haptics.watch(new BottomSheetDialog(activity));
         View content = LayoutInflater.from(activity).inflate(R.layout.sheet_mobile_transcript, null);
         dialog.setContentView(content);
@@ -154,18 +210,18 @@ final class TranscriptSheet {
         if (video != null) {
             DescriptionSheet.fillUnder(dialog, content, video);
             if (window != null) {
-                LyricsSheet.leaveVideoFree(window, video);
+                leaveVideoFree(window, video);
             }
         } else {
             dialog.setCanceledOnTouchOutside(false); // fullscreen: a tap on the video keeps it too
         }
-        bind(content, dialog::dismiss, dialog::isShowing, track, playback, noLyrics);
+        bind(content, dialog::dismiss, dialog::isShowing, track, playback);
         return dialog;
     }
 
     // MEETUBE(transcript-panel): a fresh body resets the search, list and their listeners.
     static Runnable bindPanel(@NonNull CommentsPanelLayout panel, @NonNull MediaSubtitle track,
-                              @NonNull Playback playback, boolean noLyrics) {
+                              @NonNull Playback playback) {
         ViewGroup sheet = (ViewGroup) panel.getSheet();
         View body = sheet.findViewById(R.id.transcript_sheet_body);
         int index = sheet.indexOfChild(body);
@@ -173,18 +229,18 @@ final class TranscriptSheet {
         sheet.removeView(body);
         View fresh = LayoutInflater.from(panel.getContext()).inflate(R.layout.mobile_transcript_body, sheet, false);
         sheet.addView(fresh, index, params);
-        return bind(panel, panel::close, panel::isOpen, track, playback, noLyrics);
+        return bind(panel, panel::close, panel::isOpen, track, playback);
     }
 
     private static Runnable bind(View content, Runnable dismiss, BooleanSupplier showing, MediaSubtitle track,
-                                 Playback playback, boolean noLyrics) {
+                                 Playback playback) {
         boolean[] bound = {true};
         BooleanSupplier active = () -> bound[0] && showing.getAsBoolean();
         Runnable[] stopFollowing = {null};
         View close = content.findViewById(R.id.transcript_sheet_close);
         EditText search = content.findViewById(R.id.transcript_sheet_search);
         close.setOnClickListener(v -> dismiss.run());
-        Runnable release = LyricsSheet.releaseOnDetach(content.findViewById(R.id.transcript_sheet_body), () -> {
+        Runnable release = releaseOnDetach(content.findViewById(R.id.transcript_sheet_body), () -> {
             if (!bound[0]) {
                 return;
             }
@@ -208,11 +264,6 @@ final class TranscriptSheet {
         language.setVisibility(View.GONE);
         // Without the auto marker (TranslatedCaptionTrack.TRANSLATE_MARKER).
         String name = TextUtils.isEmpty(track.getName()) ? "" : track.getName().replace("*", "").trim();
-        if (noLyrics) {
-            String none = content.getContext().getString(R.string.mobile_lyrics_none);
-            name = name.isEmpty() ? none : none + " · " + name;
-            language.setMaxLines(2);
-        }
         String second = DualCaptions.language(content.getContext());
         if (!name.isEmpty() && !second.isEmpty()) {
             name = name + " \u2192 " + new Locale(second).getDisplayLanguage(); // "English → Arabic"
@@ -225,10 +276,10 @@ final class TranscriptSheet {
         Handler main = new Handler(Looper.getMainLooper());
         String url = track.getBaseUrl().replaceAll("([?&])fmt=[^&]*", "$1fmt=json3");
         String json3 = url.contains("fmt=json3") ? url : url + "&fmt=json3";
-        Lyrics.POOL.execute(() -> {
+        PlayerWorkers.POOL.execute(() -> {
             List<Line> lines = null;
             try {
-                lines = parse(Lyrics.body(new Request.Builder().url(json3).build()));
+                lines = parse(MobileHttp.body(new Request.Builder().url(json3).build()));
             } catch (Exception e) {
                 android.util.Log.w("Transcript", "fetch failed: " + e);
             }
@@ -416,7 +467,7 @@ final class TranscriptSheet {
         }
         int first = said - said % DualCaptions.BATCH;
         Handler main = new Handler(Looper.getMainLooper());
-        Lyrics.POOL.execute(() -> {
+        PlayerWorkers.POOL.execute(() -> {
             List<Integer> order = new ArrayList<>();
             for (int from = first; from < lines.size(); from += DualCaptions.BATCH) {
                 order.add(from);
@@ -584,7 +635,7 @@ final class TranscriptSheet {
         popup.showAtLocation(text, android.view.Gravity.TOP | android.view.Gravity.START, left, top);
 
         Handler main = new Handler(Looper.getMainLooper());
-        Lyrics.POOL.execute(() -> {
+        PlayerWorkers.POOL.execute(() -> {
             String[] answer;
             try {
                 answer = CommentTranslator.word(word, language);

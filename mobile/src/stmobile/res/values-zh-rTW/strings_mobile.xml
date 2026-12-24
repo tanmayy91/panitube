@@ -44,36 +44,6 @@
     <string name="mobile_watch_like">讚</string>
     <string name="mobile_watch_dislike">倒讚</string>
     <string name="mobile_watch_share">分享</string>
-    <string name="mobile_lyrics">
-        歌詞
-    </string>
-    <string name="mobile_lyrics_none">
-        這首歌沒有歌詞
-    </string>
-    <string name="mobile_lyrics_source">
-        來源：%1$s
-    </string>
-    <string name="mobile_lyrics_provider_description">
-        歌詞提供者：%1$s
-    </string>
-    <string name="mobile_lyrics_provider_choose">
-        選擇歌詞提供者
-    </string>
-    <string name="mobile_lyrics_provider_current">
-        目前使用的提供者
-    </string>
-    <string name="mobile_lyrics_provider_found">
-        已找到歌詞 · 輕觸即可使用
-    </string>
-    <string name="mobile_lyrics_provider_fetching">
-        正在取得歌詞…
-    </string>
-    <string name="mobile_lyrics_provider_not_fetched">
-        輕觸即可取得
-    </string>
-    <string name="mobile_lyrics_provider_not_found">
-        找不到歌詞
-    </string>
     <string name="mobile_watch_save">儲存</string>
     <string name="mobile_watch_saved">已儲存</string>
     <string name="mobile_watch_subscribe">訂閱</string>

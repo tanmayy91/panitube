@@ -133,7 +133,7 @@ public final class WebSignInState {
             for (String domain : new String[] {"google.com", "youtube.com"}) {
                 String[] hosts = domain.equals("google.com")
                         ? new String[] {domain, "www.google.com", "accounts.google.com"}
-                        : new String[] {domain, "www.youtube.com", "m.youtube.com", "music.youtube.com"};
+                        : new String[] {domain, "www.youtube.com", "m.youtube.com"};
                 for (String host : hosts) {
                     String url = "https://" + host + "/";
                     String header = store.get(url);

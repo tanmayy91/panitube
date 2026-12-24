@@ -18,12 +18,8 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.newtube.mobile.ui.browse.NavBloom;
 
 /**
- * MeeTube's floating glass tab bar as one piece, for screens other than the main one (MeeTune):
- * the system-inset fix, the glow (NavBloom), the tab-names setting, OG Mode docking, the liquid
- * lens a switch glides (NavLens) or the nudge without it, and a finger dragged along the bar.
- * Same constants and motion as MobileBrowseActivity's bar.
- * ponytail: MobileBrowseActivity still runs its own copy (Shorts, Search button and the held-tab
- * hint are woven into it); move it onto this class once MeeTune's bar has been lived with.
+ * The floating glass tab bar used outside the main screen. It shares the main bar's inset handling,
+ * glow, tab names, docking, switching lens and drag interactions.
  */
 public final class GlassNavBar {
     public interface Listener {

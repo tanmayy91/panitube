@@ -811,27 +811,6 @@
         <item name="appFontMedium">meetube-custom</item>
         <item name="appFontBlack">meetube-custom-black</item>
     </style>
-    <!-- MEETUBE(android auto, issue #253): the car's own theme, read only by the car host (the phone
-         theme's accent is near black there): MeeTune red for the seekbar and highlights. -->
-    <style name="Theme.MeeTube.Car" parent="">
-        <item name="android:colorPrimary">@color/meetune_accent</item>
-        <item name="android:colorPrimaryDark">#FF121212</item>
-        <item name="android:colorAccent">@color/meetune_accent</item>
-    </style>
-
-    <!-- MeeTune games: the paused / over card's pill buttons (GamesPage paints them). -->
-    <style name="MeeTuneGamePill">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">42dp</item>
-        <item name="android:minWidth">104dp</item>
-        <item name="android:gravity">center</item>
-        <item name="android:paddingHorizontal">20dp</item>
-        <item name="android:clickable">true</item>
-        <item name="android:focusable">true</item>
-        <item name="android:fontFamily">?attr/appFontMedium</item>
-        <item name="android:textSize">15sp</item>
-    </style>
-
     <!-- MEETUBE(widget): Quick actions' tiles (widget_quick_actions). -->
     <style name="WidgetTile">
         <item name="android:layout_width">0dp</item>

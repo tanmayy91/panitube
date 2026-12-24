@@ -626,6 +626,7 @@
     <string name="mobile_settings_equalizer">Equalizer</string>
     <string name="mobile_settings_equalizer_enable">Use equalizer</string>
     <string name="mobile_settings_equalizer_custom">Custom</string>
+    <string name="mobile_settings_equalizer_bass_boost">Bass boost</string>
     <string name="mobile_settings_equalizer_reset">Reset</string>
     <string name="mobile_settings_equalizer_bands">Bands</string>
     <string name="mobile_settings_equalizer_rotate">Turn the bands upright or on their side</string>
@@ -770,11 +771,8 @@
     <string name="discord_signout">Sign out</string>
     <string name="discord_show_videos">Show videos</string>
     <string name="discord_show_videos_summary">Watching PaniTube</string>
-    <string name="discord_show_music">Show music</string>
-    <string name="discord_show_music_summary">Listening to PaniTune</string>
     <string name="discord_note">While something plays, your Discord status shows its title, the channel or artist and the time. It goes away when you pause.</string>
     <string name="discord_button_watch">Watch on YouTube</string>
-    <string name="discord_button_listen">Listen on YouTube Music</string>
     <string name="mobile_settings_widget_glass">Widget transparency</string>
     <string name="mobile_settings_gemini_key">Gemini API key</string>
     <string name="mobile_settings_gemini_key_set">Set. Ask about this video uses it</string>

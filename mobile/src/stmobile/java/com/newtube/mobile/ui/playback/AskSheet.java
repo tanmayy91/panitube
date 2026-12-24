@@ -189,7 +189,7 @@ public final class AskSheet {
         if (videoArea != null) {
             DescriptionSheet.fillUnder(dialog, content, videoArea);
             if (window != null) {
-                LyricsSheet.leaveVideoFree(window, videoArea);
+                TranscriptSheet.leaveVideoFree(window, videoArea);
             }
         } else {
             dialog.setCanceledOnTouchOutside(false);
@@ -315,7 +315,7 @@ public final class AskSheet {
             return;
         }
         where(chat);
-        Lyrics.POOL.execute(() -> {
+        PlayerWorkers.POOL.execute(() -> {
             JSONArray questions = null;
             try {
                 JSONArray contents = contents(chat);
@@ -415,7 +415,7 @@ public final class AskSheet {
         chat.scroll.post(() -> chat.scroll.smoothScrollTo(0, bubble.getTop() - dp(c, 8)));
 
         where(chat);
-        Lyrics.POOL.execute(() -> {
+        PlayerWorkers.POOL.execute(() -> {
             String reply = null;
             String error = null;
             try {
@@ -804,7 +804,7 @@ public final class AskSheet {
     private static String call(Chat chat, String url, JSONObject body) throws Exception {
         Request request = new Request.Builder().url(url)
                 .header("x-goog-api-key", key(chat.activity))
-                .post(RequestBody.create(body.toString(), MusicLink.JSON))
+                .post(RequestBody.create(body.toString(), MobileHttp.JSON))
                 .build();
         // Each model gets its own deadline, so one that hangs leaves time for the others (a whole video takes longer).
         int seconds = chat.s.watched ? 60 : 30;
@@ -829,7 +829,7 @@ public final class AskSheet {
 
     private static synchronized OkHttpClient client() {
         if (sClient == null) {
-            sClient = MusicLink.client().newBuilder().callTimeout(90, TimeUnit.SECONDS)
+            sClient = MobileHttp.client().newBuilder().callTimeout(90, TimeUnit.SECONDS)
                     .readTimeout(90, TimeUnit.SECONDS).build();
         }
         return sClient;

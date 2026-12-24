@@ -140,11 +140,11 @@ public final class DualCaptions implements Player.Listener {
         String language = targetLanguage();
         String url = sourceUrl(selectedTrack());
         long from = mPlayer.getCurrentPosition();
-        Lyrics.POOL.execute(() -> {
+        PlayerWorkers.POOL.execute(() -> {
             List<long[]> times = new ArrayList<>();
             List<String> lines = new ArrayList<>();
             try {
-                parse(Lyrics.body(new Request.Builder().url(url).build()), times, lines);
+                parse(MobileHttp.body(new Request.Builder().url(url).build()), times, lines);
             } catch (Exception e) {
                 android.util.Log.w("DualCaptions", "fetch failed: " + e);
                 return;
@@ -161,7 +161,7 @@ public final class DualCaptions implements Player.Listener {
                 }
                 mTexts = new String[times.size()];
                 int start = Math.max(0, lastStartedBy(from));
-                Lyrics.POOL.execute(() -> translate(key, lines, start - start % BATCH, language));
+                PlayerWorkers.POOL.execute(() -> translate(key, lines, start - start % BATCH, language));
             });
         });
     }

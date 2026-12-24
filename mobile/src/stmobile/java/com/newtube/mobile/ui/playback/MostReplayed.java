@@ -45,14 +45,14 @@ public final class MostReplayed {
             done.accept(cached.length > 0 ? cached : null);
             return;
         }
-        Lyrics.POOL.execute(() -> {
+        PlayerWorkers.POOL.execute(() -> {
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); // never before playback
             float[] scores = new float[0];
             try {
-                scores = parse(Lyrics.body(new Request.Builder()
+                scores = parse(MobileHttp.body(new Request.Builder()
                         .url("https://www.youtube.com/youtubei/v1/next?prettyPrint=false")
                         .post(RequestBody.create("{\"context\":" + WEB + ",\"videoId\":" + JSONObject.quote(videoId) + "}",
-                                MusicLink.JSON))
+                                MobileHttp.JSON))
                         .build()));
             } catch (Exception e) {
                 Log.w(TAG, videoId + ": " + e);
@@ -66,7 +66,7 @@ public final class MostReplayed {
 
     static float[] parse(String json) throws Exception {
         List<JSONObject> lists = new ArrayList<>();
-        Lyrics.findAll(new JSONObject(json), "markersList", lists);
+        PlayerWorkers.findAll(new JSONObject(json), "markersList", lists);
         for (JSONObject list : lists) {
             if (!"MARKER_TYPE_HEATMAP".equals(list.optString("markerType"))) {
                 continue;

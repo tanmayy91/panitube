@@ -1,6 +1,5 @@
 package com.newtube.mobile.ui.common;
 
-import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -21,7 +20,7 @@ import java.util.Arrays;
 import java.util.concurrent.Executors;
 
 /**
- * MEETUBE(issue #378): the app icon's menu (hold the icon): Shorts, Search, Subscriptions and MeeTune,
+ * MEETUBE(issue #378): the app icon's menu (hold the icon): Shorts, Search and Subscriptions,
  * each one draggable onto the home screen. Every one goes through Splash, so a cold start runs its
  * set-up (prefs, master password) as the icon does; Home then hands over ({@link #take}).
  */
@@ -29,9 +28,6 @@ public final class AppShortcuts {
     public static final String SHORTS = "shorts";
     public static final String SEARCH = "search";
     public static final String SUBSCRIPTIONS = "subscriptions";
-    public static final String MEETUNE = "meetune";
-    /** MeeTune's widgets: MeeTune, and its last song goes on where it was. */
-    public static final String MEETUNE_RESUME = "meetune_resume";
     /** Quick actions widget only. */
     public static final String HOME = "home";
     public static final String VOICE = "voice";
@@ -56,17 +52,10 @@ public final class AppShortcuts {
                         build(app, SHORTS, R.string.header_shorts, glyph(app, R.drawable.ic_nav_shorts_fill), 0),
                         build(app, SEARCH, R.string.title_search, glyph(app, R.drawable.ic_mobile_search), 1),
                         build(app, SUBSCRIPTIONS, R.string.header_subscriptions,
-                                glyph(app, R.drawable.ic_nav_subscriptions_fill), 2),
-                        meetune(app)));
+                                glyph(app, R.drawable.ic_nav_subscriptions_fill), 2)));
             } catch (RuntimeException ignored) { // a rate limit or a vendor quirk: the menu is optional
             }
         });
-    }
-
-    /** MeeTune settings' Add to Home screen: the launcher asks where to place it. */
-    public static boolean pinMeeTune(Activity activity) {
-        return ShortcutManagerCompat.isRequestPinShortcutSupported(activity)
-                && ShortcutManagerCompat.requestPinShortcut(activity, meetune(activity), null);
     }
 
     /** Splash got an intent: one of ours waits for Home. */
@@ -80,11 +69,6 @@ public final class AppShortcuts {
         String target = sPending;
         sPending = null;
         return target;
-    }
-
-    private static ShortcutInfoCompat meetune(Context context) {
-        return build(context, MEETUNE, R.string.meetune_name, IconCompat.createWithResource(context,
-                Build.VERSION.SDK_INT >= 26 ? R.mipmap.ic_meetune_shortcut : R.drawable.ic_meetune), 3);
     }
 
     private static Intent intent(Context context, String target) {

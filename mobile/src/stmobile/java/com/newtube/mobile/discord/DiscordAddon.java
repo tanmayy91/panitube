@@ -51,7 +51,6 @@ public final class DiscordAddon {
     private static final String TOKEN = "token";
     private static final String NAME = "name";
     private static final String VIDEOS = "videos";
-    private static final String MUSIC = "music";
 
     public static final Executor WORKER = Executors.newSingleThreadExecutor(r -> new Thread(r, TAG));
     private static final AtomicBoolean sDownloading = new AtomicBoolean();
@@ -260,12 +259,4 @@ public final class DiscordAddon {
         DiscordPresence.refresh();
     }
 
-    public static boolean music(Context context) {
-        return prefs(context).getBoolean(MUSIC, true);
-    }
-
-    public static void setMusic(Context context, boolean on) {
-        prefs(context).edit().putBoolean(MUSIC, on).apply();
-        DiscordPresence.refresh();
-    }
 }
